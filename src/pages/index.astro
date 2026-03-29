@@ -1,17 +1,148 @@
 ---
+import '../styles/global.css';
+import { urlFor } from "../lib/urlFor";
+import { createClient } from '@sanity/client';
 
+const client = createClient({
+  projectId: 'gotke3c4', 
+  dataset: 'production',
+  useCdn: false,
+  apiVersion: '2023-03-20',
+});
+
+// Query potenziata: prende Studio, Servizi e Testimonianze
+const studio = await client.fetch(`*[_type == "studio"][0]`);
+const servizi = await client.fetch(`*[_type == "servizio"] | order(titolo asc)`);
+const recensioni = await client.fetch(`*[_type == "testimonianza"]`);
+
+const { nome, indirizzo, telefono, immagineHero } = studio || {};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{nome} | Eccellenza Odontoiatrica</title>
+</head>
+<body class="bg-[#fcfcfd] font-sans text-slate-900 antialiased">
+
+    <!-- NAVBAR STICKY -->
+    <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 py-4 px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <span class="text-2xl font-black text-blue-900 tracking-tighter uppercase">{nome}</span>
+            <div class="hidden md:flex gap-8 font-medium text-slate-600">
+                <a href="#servizi" class="hover:text-blue-600 transition-colors">Servizi</a>
+                <a href="#recensioni" class="hover:text-blue-600 transition-colors">Recensioni</a>
+                <a href="#contatti" class="hover:text-blue-600 transition-colors">Contatti</a>
+            </div>
+            <a href={`tel:${telefono}`} class="bg-blue-600 text-white px-6 py-2 rounded-full font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all text-sm">
+                CHIAMA ORA
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION MODERNA -->
+    <header class="relative min-h-[90vh] flex items-center pt-20">
+        <div class="absolute inset-0 z-0">
+            {immagineHero && (
+                <img src={urlFor(immagineHero).width(1920).url()} class="w-full h-full object-cover" alt="Clinica" />
+            )}
+            <div class="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-900/60 to-transparent"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
+            <div class="max-w-2xl">
+                <span class="bg-blue-500 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-6 inline-block">Innovazione Medica</span>
+                <h1 class="text-6xl md:text-8xl font-black text-white leading-[0.9] mb-8 drop-shadow-2xl">
+                    IL TUO SORRISO <br/><span class="text-blue-400 font-light">MERITA IL MEGLIO.</span>
+                </h1>
+                <p class="text-xl text-white/80 mb-10 max-w-lg leading-relaxed">
+                    Trattamenti all'avanguardia con tecnologie digitali per un'esperienza odontoiatrica indolore e superiore.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#servizi" class="bg-white text-blue-900 px-8 py-4 rounded-2xl font-black text-lg hover:bg-blue-50 transition-all active:scale-95 shadow-xl">SCOPRI I SERVIZI</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TRUST SECTION (Perché sceglierci) -->
+    <section class="py-24 max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 text-center">
+        <div>
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-3xl font-bold italic">01</div>
+            <h4 class="text-xl font-bold mb-2 uppercase">Tecnologia 3D</h4>
+            <p class="text-slate-500">Scanner intraorali per impronte digitali senza fastidio.</p>
+        </div>
+        <div>
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-3xl font-bold italic">02</div>
+            <h4 class="text-xl font-bold mb-2 uppercase">Igiene Rigorosa</h4>
+            <p class="text-slate-500">Protocolli di sterilizzazione certificati di Classe B.</p>
+        </div>
+        <div>
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-3xl font-bold italic">03</div>
+            <h4 class="text-xl font-bold mb-2 uppercase">Staff Esperto</h4>
+            <p class="text-slate-500">Oltre 20 anni di esperienza clinica internazionale.</p>
+        </div>
+    </section>
+
+    <!-- SERVIZI GRID -->
+    <section id="servizi" class="py-24 bg-white border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-black text-blue-950 mb-16 text-center uppercase tracking-tighter italic">Trattamenti Specialistici</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                {servizi.map((s) => (
+                    <div class="group p-8 rounded-[2rem] border border-slate-100 bg-[#fcfcfd] hover:bg-white hover:shadow-2xl hover:shadow-blue-900/5 transition-all duration-500">
+                        <div class="text-5xl mb-6 group-hover:scale-110 transition-transform inline-block">{s.icona}</div>
+                        <h3 class="text-2xl font-black text-blue-900 mb-4">{s.titolo}</h3>
+                        <p class="text-slate-500 mb-8 leading-relaxed min-h-[80px]">{s.descrizione}</p>
+                        <div class="flex justify-between items-center py-4 border-t border-slate-100">
+                            <span class="text-xs font-black uppercase text-slate-400">Investimento</span>
+                            <span class="text-2xl font-black text-blue-600 tracking-tighter">{s.prezzo}</span>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <!-- RECENSIONI -->
+    <section id="recensioni" class="py-24 bg-slate-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-black text-center mb-16 italic uppercase">Cosa dicono i pazienti</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                {recensioni.map((r) => (
+                    <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative">
+                        <div class="text-amber-400 mb-4">{"★".repeat(r.stelle)}</div>
+                        <p class="text-slate-600 italic mb-6">"{r.testo}"</p>
+                        <p class="font-black text-blue-900 uppercase text-sm">— {r.nome}</p>
+                        <div class="absolute -top-4 -left-4 text-6xl text-blue-100 font-serif">“</div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER / CONTATTI -->
+    <footer id="contatti" class="bg-blue-950 py-24 px-6 text-white rounded-t-[4rem]">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+            <div>
+                <h2 class="text-5xl font-black mb-8 leading-tight">PRONTO A <br/><span class="text-blue-400">RINASCERE?</span></h2>
+                <p class="text-xl text-blue-200/60 mb-12 italic">Contattaci oggi per una consulenza personalizzata con i nostri specialisti.</p>
+                <div class="space-y-6 text-xl">
+                    <p class="flex gap-4">📍 <span>{indirizzo}</span></p>
+                    <p class="flex gap-4">📞 <span>{telefono}</span></p>
+                    <p class="flex gap-4">⏰ <span>Lun - Ven: 09:00 - 19:00</span></p>
+                </div>
+            </div>
+            <div class="bg-blue-900/50 p-12 rounded-[3rem] border border-white/10 text-center backdrop-blur-xl">
+                <h4 class="text-2xl font-bold mb-8 italic uppercase tracking-widest">Urgenze 24/7</h4>
+                <p class="mb-10 text-blue-200">Hai un dolore improvviso? Chiamaci immediatamente per un intervento prioritario.</p>
+                <a href={`tel:${telefono}`} class="block bg-white text-blue-900 font-black py-6 rounded-2xl text-2xl shadow-2xl hover:bg-blue-50 transition-all active:scale-95">
+                    {telefono}
+                </a>
+            </div>
+        </div>
+    </footer>
+
+</body>
 </html>
